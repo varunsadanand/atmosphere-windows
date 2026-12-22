@@ -11,5 +11,6 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
     <ProjectReference Include="..\Atmosphere.Core\Atmosphere.Core.csproj" />
+    <ProjectReference Include="..\Atmosphere.Rendering\Atmosphere.Rendering.csproj" />
   </ItemGroup>
 </Project>
