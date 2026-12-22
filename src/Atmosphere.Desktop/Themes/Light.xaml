@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Back" Color="#F3F6FA"/>
+  <SolidColorBrush x:Key="Surface" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Text" Color="#182334"/>
+  <SolidColorBrush x:Key="Muted" Color="#56657A"/>
+  <SolidColorBrush x:Key="Selected" Color="#DCE5F0"/>
+</ResourceDictionary>

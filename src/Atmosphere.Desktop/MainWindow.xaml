@@ -1,0 +1,17 @@
+<Window x:Class="Atmosphere.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Atmosphere" Width="1000" Height="660" MinWidth="760" MinHeight="500"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        Background="{DynamicResource Back}">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="200"/>
+      <ColumnDefinition/>
+    </Grid.ColumnDefinitions>
+    <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding CurrentPage}"
+             DisplayMemberPath="Title" ItemContainerStyle="{StaticResource Row}"
+             Background="Transparent" BorderThickness="0" Margin="12,24"/>
+    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Margin="24,32,32,24" Focusable="False"/>
+  </Grid>
+</Window>

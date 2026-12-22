@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Atmosphere.Core/Atmosphere.Core.csproj" />
+  <Project Path="src/Atmosphere.Desktop/Atmosphere.Desktop.csproj" />
+</Solution>
