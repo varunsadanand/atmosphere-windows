@@ -1,0 +1,95 @@
+warning: in the working copy of 'src/Atmosphere.Desktop/ViewModels/ViewModels.cs', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/src/Atmosphere.Desktop/ViewModels/ViewModels.cs b/src/Atmosphere.Desktop/ViewModels/ViewModels.cs[m
+[1mindex e6b87c5..3a30b6a 100644[m
+[1m--- a/src/Atmosphere.Desktop/ViewModels/ViewModels.cs[m
+[1m+++ b/src/Atmosphere.Desktop/ViewModels/ViewModels.cs[m
+[36m@@ -14,34 +14,57 @@[m [mpublic sealed class HomeViewModel : PageViewModel[m
+ {[m
+     private readonly IThemeManager _themes;[m
+ [m
+[31m-    private readonly SnowOverlay _overlay;[m
+[32m+[m[32m    private readonly ParticleOverlay _overlay;[m
+     private bool _snowing;[m
+[31m-    private string _status = "Snowfall is off.";[m
+[32m+[m[32m    private string _status = "Effects are off.";[m
+ [m
+[31m-    public HomeViewModel(IThemeManager themes, SnowOverlay overlay) : base("Home")[m
+[32m+[m[32m    public HomeViewModel(IThemeManager themes, ParticleOverlay overlay) : base("Home")[m
+     {[m
+         _overlay = overlay;[m
+         overlay.Failed += ex => Application.Current.Dispatcher.BeginInvoke(() =>[m
+         {[m
+[31m-            IsSnowing = false;[m
+[31m-            Status = "Snowfall could not start: " + ex.Message;[m
+[32m+[m[32m            IsRunning = false;[m
+[32m+[m[32m            Status = "Effects could not start: " + ex.Message;[m
+         });[m
+         _themes = themes;[m
+[31m-        _themes.CurrentChanged += (_, _) => OnPropertyChanged(nameof(Theme));[m
+[32m+[m[32m        _overlay.Effect = themes.Current.Effect;[m
+[32m+[m[32m        _themes.CurrentChanged += (_, _) =>[m
+[32m+[m[32m        {[m
+[32m+[m[32m            OnPropertyChanged(nameof(Theme));[m
+[32m+[m[32m            ApplyEffect();[m
+[32m+[m[32m        };[m
+     }[m
+ [m
+     public AtmosphereTheme Theme => _themes.Current;[m
+ [m
+     public string Status { get => _status; private set => SetProperty(ref _status, value); }[m
+ [m
+[31m-    public bool IsSnowing[m
+[32m+[m[32m    public string[] EffectChoices { get; } = ["Follow theme", .. Enum.GetNames<EffectKind>()];[m
+[32m+[m[32m    private string _choice = "Follow theme";[m
+[32m+[m
+[32m+[m[32m    public string EffectChoice[m
+[32m+[m[32m    {[m
+[32m+[m[32m        get => _choice;[m
+[32m+[m[32m        set { if (SetProperty(ref _choice, value)) ApplyEffect(); }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    private void ApplyEffect() => _overlay.Effect =[m
+[32m+[m[32m        Enum.TryParse<EffectKind>(_choice, out var manual) ? manual : _themes.Current.Effect;[m
+[32m+[m
+[32m+[m[32m    public bool IsRunning[m
+     {[m
+         get => _snowing;[m
+         set[m
+         {[m
+[32m+[m[32m            if (value && !SystemParameters.ClientAreaAnimation)[m
+[32m+[m[32m            {[m
+[32m+[m[32m                Status = "Turn on Windows animation effects to use this.";[m
+[32m+[m[32m                OnPropertyChanged();[m
+[32m+[m[32m                return;[m
+[32m+[m[32m            }[m
+             if (!SetProperty(ref _snowing, value)) return;[m
+             if (value) _overlay.Start(); else _overlay.Stop();[m
+[31m-            Status = value ? "Snow is falling on your main display." : "Snowfall is off.";[m
+[32m+[m[32m            Status = value ? "Effects are running on your main display." : "Effects are off.";[m
+         }[m
+     }[m
+ }[m
+[36m@@ -62,12 +85,12 @@[m [mpublic sealed class UpcomingViewModel(string title, string message) : PageViewMo[m
+     public string Message { get; } = message;[m
+ }[m
+ [m
+[31m-public sealed class CustomizeViewModel(SnowOverlay overlay) : PageViewModel("Customize")[m
+[32m+[m[32mpublic sealed class CustomizeViewModel(ParticleOverlay overlay) : PageViewModel("Customize")[m
+ {[m
+     public double Density[m
+     {[m
+         get => overlay.Settings.Density;[m
+[31m-        set { overlay.Settings = overlay.Settings with { Density = (int)value }; OnPropertyChanged(); }[m
+[32m+[m[32m        set { overlay.Settings = overlay.Settings with { Density = value }; OnPropertyChanged(); }[m
+     }[m
+ [m
+     public double Speed[m
+[36m@@ -104,7 +127,7 @@[m [mpublic sealed class MainViewModel : ObservableObject[m
+ {[m
+     private PageViewModel _page;[m
+ [m
+[31m-    public MainViewModel(IThemeManager themes, SnowOverlay overlay)[m
+[32m+[m[32m    public MainViewModel(IThemeManager themes, ParticleOverlay overlay)[m
+     {[m
+         Pages =[m
+         [[m

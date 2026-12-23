@@ -14,34 +14,57 @@ public sealed class HomeViewModel : PageViewModel
 {
     private readonly IThemeManager _themes;
 
-    private readonly SnowOverlay _overlay;
+    private readonly ParticleOverlay _overlay;
     private bool _snowing;
-    private string _status = "Snowfall is off.";
+    private string _status = "Effects are off.";
 
-    public HomeViewModel(IThemeManager themes, SnowOverlay overlay) : base("Home")
+    public HomeViewModel(IThemeManager themes, ParticleOverlay overlay) : base("Home")
     {
         _overlay = overlay;
         overlay.Failed += ex => Application.Current.Dispatcher.BeginInvoke(() =>
         {
-            IsSnowing = false;
-            Status = "Snowfall could not start: " + ex.Message;
+            IsRunning = false;
+            Status = "Effects could not start: " + ex.Message;
         });
         _themes = themes;
-        _themes.CurrentChanged += (_, _) => OnPropertyChanged(nameof(Theme));
+        _overlay.Effect = themes.Current.Effect;
+        _themes.CurrentChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(Theme));
+            ApplyEffect();
+        };
     }
 
     public AtmosphereTheme Theme => _themes.Current;
 
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
 
-    public bool IsSnowing
+    public string[] EffectChoices { get; } = ["Follow theme", .. Enum.GetNames<EffectKind>()];
+    private string _choice = "Follow theme";
+
+    public string EffectChoice
+    {
+        get => _choice;
+        set { if (SetProperty(ref _choice, value)) ApplyEffect(); }
+    }
+
+    private void ApplyEffect() => _overlay.Effect =
+        Enum.TryParse<EffectKind>(_choice, out var manual) ? manual : _themes.Current.Effect;
+
+    public bool IsRunning
     {
         get => _snowing;
         set
         {
+            if (value && !SystemParameters.ClientAreaAnimation)
+            {
+                Status = "Turn on Windows animation effects to use this.";
+                OnPropertyChanged();
+                return;
+            }
             if (!SetProperty(ref _snowing, value)) return;
             if (value) _overlay.Start(); else _overlay.Stop();
-            Status = value ? "Snow is falling on your main display." : "Snowfall is off.";
+            Status = value ? "Effects are running on your main display." : "Effects are off.";
         }
     }
 }
@@ -62,12 +85,12 @@ public sealed class UpcomingViewModel(string title, string message) : PageViewMo
     public string Message { get; } = message;
 }
 
-public sealed class CustomizeViewModel(SnowOverlay overlay) : PageViewModel("Customize")
+public sealed class CustomizeViewModel(ParticleOverlay overlay) : PageViewModel("Customize")
 {
     public double Density
     {
         get => overlay.Settings.Density;
-        set { overlay.Settings = overlay.Settings with { Density = (int)value }; OnPropertyChanged(); }
+        set { overlay.Settings = overlay.Settings with { Density = value }; OnPropertyChanged(); }
     }
 
     public double Speed
@@ -104,7 +127,7 @@ public sealed class MainViewModel : ObservableObject
 {
     private PageViewModel _page;
 
-    public MainViewModel(IThemeManager themes, SnowOverlay overlay)
+    public MainViewModel(IThemeManager themes, ParticleOverlay overlay)
     {
         Pages =
         [

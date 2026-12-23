@@ -17,7 +17,7 @@ public partial class App : Application
         base.OnStartup(e);
         var builder = Host.CreateApplicationBuilder();
         builder.Services.AddSingleton<IThemeManager, ThemeManager>();
-        builder.Services.AddSingleton<SnowOverlay>();
+        builder.Services.AddSingleton<ParticleOverlay>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
         _host = builder.Build();

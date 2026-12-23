@@ -8,8 +8,10 @@
         <TextBlock Text="{Binding Theme.Description}" Style="{DynamicResource Body}"/>
       </StackPanel>
       <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-        <CheckBox Content="Show snowfall on desktop" IsChecked="{Binding IsSnowing}"
+        <CheckBox Content="Show desktop effects" IsChecked="{Binding IsRunning}"
                   Foreground="{DynamicResource Text}" FontSize="14" Margin="0,0,0,6"/>
+        <ComboBox ItemsSource="{Binding EffectChoices}" SelectedItem="{Binding EffectChoice}" Width="180"
+                  HorizontalAlignment="Left" Margin="0,0,0,6" AutomationProperties.Name="Effect"/>
         <TextBlock Text="{Binding Status}" Style="{DynamicResource Body}"/>
       </StackPanel>
       <Border CornerRadius="12">
@@ -62,8 +64,8 @@
   <DataTemplate DataType="{x:Type vm:CustomizeViewModel}">
     <StackPanel MaxWidth="480" HorizontalAlignment="Stretch">
       <TextBlock Text="Customize" Style="{DynamicResource Heading}"/>
-      <TextBlock Text="Snow density" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
-      <Slider Minimum="30" Maximum="300" Value="{Binding Density}" AutomationProperties.Name="Snow density"/>
+      <TextBlock Text="Particle density" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
+      <Slider Minimum="0.25" Maximum="2.5" Value="{Binding Density}" AutomationProperties.Name="Particle density"/>
       <TextBlock Text="Fall speed" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
       <Slider Minimum="0.4" Maximum="2" Value="{Binding Speed}" AutomationProperties.Name="Fall speed"/>
       <TextBlock Text="Opacity" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
