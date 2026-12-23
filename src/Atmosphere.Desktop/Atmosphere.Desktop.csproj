@@ -9,8 +9,12 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
     <ProjectReference Include="..\Atmosphere.Core\Atmosphere.Core.csproj" />
     <ProjectReference Include="..\Atmosphere.Rendering\Atmosphere.Rendering.csproj" />
+    <ProjectReference Include="..\Atmosphere.Services\Atmosphere.Services.csproj" />
   </ItemGroup>
 </Project>

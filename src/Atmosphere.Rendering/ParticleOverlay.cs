@@ -16,6 +16,8 @@ public sealed class ParticleOverlay : IDisposable
     public OverlaySettings Settings { get => _settings; set => _settings = value; }
     private volatile EffectKind _effect;
     public EffectKind Effect { get => _effect; set => _effect = value; }
+    private volatile Glow? _glow;
+    public Glow? Glow { get => _glow; set => _glow = value; }
     public event Action<Exception>? Failed;
 
     public void Start()
@@ -95,7 +97,7 @@ public sealed class ParticleOverlay : IDisposable
                 if (!hidden && canvas is not null)
                 {
                     var settings = _settings;
-                    engine.Render(canvas, _effect, (float)step, settings.Density, settings.Speed, settings.Opacity);
+                    engine.Render(canvas, _effect, (float)step, settings.Density, settings.Speed, settings.Opacity, _glow);
 
                     var size = new Size { Width = width, Height = height };
                     var blend = new Blend { Alpha = 255, Format = 1 };

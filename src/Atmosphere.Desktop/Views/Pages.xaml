@@ -54,11 +54,66 @@
     </DockPanel>
   </DataTemplate>
 
-  <DataTemplate DataType="{x:Type vm:UpcomingViewModel}">
-    <StackPanel>
-      <TextBlock Text="{Binding Title}" Style="{DynamicResource Heading}"/>
-      <TextBlock Text="{Binding Message}" Style="{DynamicResource Body}"/>
+  <DataTemplate DataType="{x:Type vm:MusicViewModel}">
+    <StackPanel Margin="0,24,0,0">
+      <CheckBox Content="React to music (audio is analysed on this PC, never saved)" IsChecked="{Binding IsEnabled}"
+                Foreground="{DynamicResource Text}"/>
+      <Border Width="240" Height="240" CornerRadius="16" Margin="0,16" Background="{DynamicResource Selected}">
+        <Grid>
+          <TextBlock Text="♪" FontSize="72" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Border CornerRadius="16">
+            <Border.Background><ImageBrush ImageSource="{Binding Artwork}" Stretch="UniformToFill"/></Border.Background>
+          </Border>
+        </Grid>
+      </Border>
+      <ItemsControl ItemsSource="{Binding Swatches}" HorizontalAlignment="Center">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate><Ellipse Width="20" Height="20" Margin="4" Fill="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Ellipse Width="10" Height="10" Margin="6" Fill="{DynamicResource Text}" AutomationProperties.Name="Playing indicator">
+        <Ellipse.Style>
+          <Style TargetType="Ellipse">
+            <Setter Property="Opacity" Value="0.2"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                <DataTrigger.EnterActions>
+                  <BeginStoryboard x:Name="Pulse">
+                    <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.3" To="1" Duration="0:0:0.8" AutoReverse="True" RepeatBehavior="Forever"/></Storyboard>
+                  </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Pulse"/></DataTrigger.ExitActions>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Ellipse.Style>
+      </Ellipse>
+      <ProgressBar Height="4" Maximum="1" Value="{Binding Level, Mode=OneWay}" AutomationProperties.Name="Audio activity"/>
+      <TextBlock Text="{Binding Status}" Style="{DynamicResource Body}"/>
+      <TextBlock Text="Sensitivity" Style="{DynamicResource Body}" Margin="0,8,0,4"/>
+      <Slider Minimum="0.3" Maximum="3" Value="{Binding Sensitivity}" AutomationProperties.Name="Sensitivity"/>
+      <TextBlock Text="Glow intensity" Style="{DynamicResource Body}" Margin="0,8,0,4"/>
+      <Slider Minimum="0.1" Maximum="1" Value="{Binding Intensity}" AutomationProperties.Name="Glow intensity"/>
     </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type vm:AutomationViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel MaxWidth="480">
+      <TextBlock Text="Automation" Style="{DynamicResource Heading}"/>
+      <TextBlock Text="Mode" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
+      <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" AutomationProperties.Name="Mode"/>
+      <TextBlock Text="Season region" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
+      <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" AutomationProperties.Name="Season region"/>
+      <TextBlock Text="Combined mode priority" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
+      <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" AutomationProperties.Name="Priority"/>
+      <TextBlock Text="City for weather (sent to Open-Meteo)" Style="{DynamicResource Body}" Margin="0,16,0,4"/>
+      <TextBox Text="{Binding City, UpdateSourceTrigger=PropertyChanged}" Padding="6" AutomationProperties.Name="City"/>
+      <Button Content="Update weather" Command="{Binding UpdateCommand}" HorizontalAlignment="Left" Padding="14,6" Margin="0,8"/>
+      <TextBlock Text="{Binding Status}" Style="{DynamicResource Body}"/>
+      <TextBlock Text="Weather data by Open-Meteo.com (CC BY 4.0)" Style="{DynamicResource Body}" Margin="0,16,0,0"/>
+      <ContentControl Content="{Binding Music}" Focusable="False"/>
+    </StackPanel>
+    </ScrollViewer>
   </DataTemplate>
 
   <DataTemplate DataType="{x:Type vm:CustomizeViewModel}">

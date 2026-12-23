@@ -80,11 +80,6 @@ public sealed class DiscoverViewModel(IThemeManager themes) : PageViewModel("Dis
     }
 }
 
-public sealed class UpcomingViewModel(string title, string message) : PageViewModel(title)
-{
-    public string Message { get; } = message;
-}
-
 public sealed class CustomizeViewModel(ParticleOverlay overlay) : PageViewModel("Customize")
 {
     public double Density
@@ -127,14 +122,14 @@ public sealed class MainViewModel : ObservableObject
 {
     private PageViewModel _page;
 
-    public MainViewModel(IThemeManager themes, ParticleOverlay overlay)
+    public MainViewModel(IThemeManager themes, ParticleOverlay overlay, AutomationViewModel automation)
     {
         Pages =
         [
             new HomeViewModel(themes, overlay),
             new DiscoverViewModel(themes),
             new CustomizeViewModel(overlay),
-            new UpcomingViewModel("Automation", "Weather and season rules arrive in Phase 3."),
+            automation,
             new SettingsViewModel()
         ];
         _page = Pages[0];

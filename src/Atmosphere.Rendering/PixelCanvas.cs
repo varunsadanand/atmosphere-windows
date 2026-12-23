@@ -11,6 +11,28 @@ public sealed unsafe class PixelCanvas(uint* pixels, int width, int height)
     {
         foreach (int i in _drawn) pixels[i] = 0;
         _drawn.Clear();
+        if (!_glowing) return;
+        int rows = Math.Min(Band, height);
+        new Span<uint>(pixels + (height - rows) * width, rows * width).Clear();
+        _glowing = false;
+    }
+
+    private const int Band = 140;
+    private bool _glowing;
+
+    /// Soft light along the bottom edge.
+    public void DrawGlow(uint color, float alpha)
+    {
+        int rows = Math.Min(Band, height);
+        for (int r = 0; r < rows; r++)
+        {
+            float t = (r + 1f) / rows;
+            uint a = (uint)(Math.Clamp(alpha, 0, 0.35f) * t * t * 255);
+            uint Channel(int shift) => ((color >> shift) & 255) * a / 255;
+            new Span<uint>(pixels + (height - rows + r) * width, width)
+                .Fill(a << 24 | Channel(16) << 16 | Channel(8) << 8 | Channel(0));
+        }
+        _glowing = true;
     }
 
     public void Draw(in Particle p, float opacity)
